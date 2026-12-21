@@ -41,12 +41,15 @@ html.sumi{--sky:#10070b;--base:#0e0609;--ink:#ff5369;--dark:#13060b}
 .sumi #theme:before{transform:rotate(315deg)}
 .sumi .card,.sumi dialog{border-color:#ff445b88}
 .sumi .card:hover{border-color:var(--ink)}
-.sumi body:before{content:"";position:fixed;inset:7px;pointer-events:none;border:2px solid #ed344e;border-radius:clamp(14px,2vw,34px);z-index:6}
-.sumi footer a{padding-bottom:8px}
+:root{--frame:#ffecd0}
+html.night{--frame:#ffc7a8}
+html.sumi{--frame:#ed344e}
+body:before{content:"";position:fixed;inset:7px;pointer-events:none;border:5px solid var(--frame);border-radius:clamp(14px,2vw,34px);z-index:6}
+footer a{padding-bottom:12px}
 .sumi body:after{opacity:.035}
 @media(max-width:760px){
  section:not(#home),#projects article{padding-top:43svh}
  #projects{padding-top:0}
  section:not(#home) article{mask-image:linear-gradient(transparent 13svh,black 42svh);mask-position:0 var(--offset);mask-repeat:no-repeat;mask-size:100% calc(100% + 100svh)}
- .sumi body:before{inset:4px}
+ body:before{inset:4px;border-width:4px} footer a{padding-bottom:8px}
 }

@@ -1,1 +1,1 @@
-Extract the folder and open index.html using Live Server in VS Code or Cursor. Alternatively run py -m http.server 8000 --bind 127.0.0.1 from this directory on Windows and visit http://127.0.0.1:8000/ . Use a local server for canvas image access. Edit index.html for section text, app.js for project cards and animations, and style.css for themes and borders.
+run py -m http.server 8000 --bind 127.0.0.1

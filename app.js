@@ -24,11 +24,11 @@ function show(html){content.innerHTML=html;panel.showModal()}
 $('menu').onclick=()=>show(['Home','About me','Projects','Contact','Resume'].map(n=>'<a href="#'+n.split(' ')[0].toLowerCase()+'">'+n+'</a>').join(''));
 panel.onclick=e=>{if(e.target.closest('a,button')||e.target===panel)panel.close()};
 const projects=[
-['MAADEUS.','Design concept','Art direction / Fashion','A storefront for a cosmic knitwear collection. The landing page pairs crimson halftone textures with orbital lines. The collection view switches to a numbered grid so shoppers can compare eight designs.'],
-['ZAMN SMP','Web development','React / Vite / Tailwind','A home for a six-person gaming group. Each member gets a separate visual theme, connected through smooth scrolling and a shared neon cursor.'],
-['News classifier','Machine learning','Python / NLP / scikit-learn','A text classification experiment using news articles. I compared word counts with TF-IDF features and tested logistic regression and multinomial Naive Bayes using grid search.'],
-['Game guide','Concept','Conversational AI / Retrieval','A gaming assistant for specific questions about missions, weapons and item locations. The proposed design retrieves relevant guide passages before drafting a walkthrough.'],
-['Price tracker','Concept','Python / Automation','A personal watchlist for clothing across different brands. The plan is to record price changes and send an email when a saved item drops in price.']
+['Deepfront','Linux','React / Vite / Tailwind','AI Based Linux Distro'],
+['TrueThought','Machine learning','Python / NLP / scikit-learn','A Text classification experiment using news articles. Comparing word counts with TF-IDF features and tested logistic regression and multinomial Naive Bayes using grid search.'],
+['Game guide','Machine Learning','Conversational AI / Retrieval','A gaming assistant for specific questions about missions, weapons and item locations. The proposed design retrieves relevant guide passages before drafting a walkthrough.'],
+['MAADEUS.','Design concept','Art direction / Fashion','A storefront for a cosmic knitwear collection. Wearable art.'],
+['Object tracker','Concept','Python / Automation','A personal watchlist for Objects across different brands. The plan is for a timeline.']
 ];
 const models=projects.map(([name,type,stack,description],i)=>{
  const b=document.createElement('button');b.className='card';b.innerHTML='<span>0'+(i+1)+' <span>'+type+'</span></span><canvas width="720" height="320"></canvas><strong>'+name+' <span>↗</span></strong>';

@@ -45,15 +45,16 @@ function frame(n){
  let data=c.getImageData(0,0,w,h).data;
  let cols=n?133:mobile?129:Math.round(Math.max(180,Math.min(W*.82,H*1.51)/4.6)),rows=Math.floor(cols*h/w*.69);
  a.width=cols*12;a.height=rows*17;c.fillStyle=ink;c.font='bold 18px monospace';c.textBaseline='top';
- let stars=[];
+ let stars=[],fabric={cols,list:[]};
  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
  let x=i*w/cols,y=j*h/rows,L=0;
  for(let k=0;k<4;k++)for(let l=0;l<4;l++)L+=data[(Math.floor(y+k*h/rows/4)*w+Math.floor(x+l*w/cols/4))*4]/4080;
  if(L<.032)continue;
  let power=Math.pow(L,.66);c.globalAlpha=Math.min(1,.23+power*1.5);let char=' .:;i!/+tX%#8@▓'[Math.min(14,Math.floor(power*16+Math.random()*1.8))];
+ if(!n&&!reduced&&i/cols<.485&&j/rows>.38&&j/rows<.92-i/cols*.61){fabric.list.push([i/cols,j/rows,char,c.globalAlpha]);continue}
  c.fillText(char,i*12,j*17);if(Math.random()<.08)stars.push([i/cols,j/rows]);
  }
- let fade=c.createLinearGradient(0,0,0,a.height);fade.addColorStop(n?.76:.73,'black');fade.addColorStop(1,'transparent');c.globalCompositeOperation='destination-in';c.fillStyle=fade;c.fillRect(0,0,a.width,a.height);return cache[n]={a,stars}
+ let fade=c.createLinearGradient(0,0,0,a.height);fade.addColorStop(n?.76:.73,'black');fade.addColorStop(1,'transparent');c.globalCompositeOperation='destination-in';c.fillStyle=fade;c.fillRect(0,0,a.width,a.height);return cache[n]={a,stars,fabric}
 }
 const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>x*x*(3-2*x);
 function draw(t){
@@ -64,6 +65,7 @@ function draw(t){
   section.style.setProperty('--offset',Math.max(-H,y-section.offsetTop-(id==='projects'?0:section.querySelector('article').offsetTop))+'px');
  }
  let q=ease(clamp(y/A)),side=ease(clamp((y-A)/(P-A))),back=ease(clamp((y-C+H)/H));
+ landscape.draw(t,q);
  let phase=y<A?2*y/A:y<P?2+(y-A)/(P-A):y<C?3+2*(y-P)/(C-P):5+2*(y-C)/(R-C);
  phase=Math.min(7,Math.max(0,phase));
  let base=Math.floor(phase),mix=ease(clamp((phase-base-.18)/.67));
@@ -72,7 +74,7 @@ function draw(t){
  ctx.clearRect(0,0,W,H);
  function layer(index,opacity){
  if(!opacity)return;
- let n=index%7,{a,stars}=frame(n);
+ let n=index%7,{a,stars,fabric}=frame(n);
  let width=n?Math.min(H*.88,W*.50):Math.min(H*1.51,W*.85),height=width*a.height/a.width;
  let center=W*(.461+q*(.279-.48*side+.48*back)),top=n?(H-height)*.52:H*.027;
  if(mobile){width=n?Math.min(W,H*.51):Math.min(W*1.48,H*1.28);height=width*a.height/a.width;center=W*(n?.5:.347);top=n?H*.055:(H-height)*.53}
@@ -85,7 +87,7 @@ function draw(t){
   top+=(Math.max(72,H*.085)-top)*q;
  }
  let left=center-width/2;
- ctx.save();ctx.globalAlpha=opacity;scatter(a,left,top,width,height,t,phase);
+ ctx.save();ctx.globalAlpha=opacity;if(!n&&phase<1)landscape.silhouette(left,top,width,height,opacity);if(!n&&!reduced)landscape.cloth(t,fabric,left,top,width,height,opacity);scatter(a,left,top,width,height,t,phase);
  if(!reduced){ctx.fillStyle=glint;ctx.font='bold '+width/(n?115:185)+'px monospace';stars.forEach(([x,y],j)=>{let p=(t*.0006+j*.617)%1;if(p<.16){ctx.globalAlpha=opacity*Math.sin(p*19.6);ctx.fillText(j%2?'+':':',left+x*width,top+(y+.008)*height)}})}
  ctx.restore();
  }

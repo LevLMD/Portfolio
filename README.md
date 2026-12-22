@@ -1,6 +1,6 @@
-# Sameer K. | Interactive portfolio
-Extract the archive and open the folder in Cursor or VS Code. Use Live Server on index.html or run py -m http.server 8000 --bind 127.0.0.1 on Windows and visit http://127.0.0.1:8000/ . A local server allows canvas to read the artwork.
+# Sameer K. | Cinematic portfolio
+Extract and open the folder in VS Code or Cursor. Use Live Server on index.html or run py -m http.server 8000 --bind 127.0.0.1 on Windows and visit http://127.0.0.1:8000/ . A local server allows canvas to read the images.
 
-Edit index.html for sections, app.js for project descriptions and pose rendering, extras.js for interactions and card art, studies.js for sample data and style.css for appearance. Videos flow0 through flow4 are illustrative walkthroughs corresponding to the five cards in order. Update those separately if the examples change.
+Edit world.js for atmospheric effects, landscape drawings and wind. The backgrounds fade as you leave Home. Edit index.html for sections, app.js for project descriptions and poses, extras.js for interactions, studies.js for case study examples and style.css for layout. Keep the PNG images, PDF and five MP4 files beside index.html.
 
-Use the arrow keys for sections, backtick for the terminal, help to see commands, ronin for Moonrise, and Escape to close. Sound starts off. The PDF contains your existing resume and contact information.
+Use the circular palette control to change environments. Open the terminal and enter ronin for Moonrise. Arrow keys move between sections. Sound starts off.

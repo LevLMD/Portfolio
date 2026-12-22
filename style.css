@@ -97,3 +97,10 @@ details{margin-top:22px}summary{cursor:pointer}video{width:100%;margin-top:12px}
  #topo{height:132%}
 }
 @media(max-width:380px){.brand{font-size:12px}#menu{padding:1em}nav{gap:6px}}
+
+/* Landscape stays inside the hero; the rest of the site keeps its palette. */
+#land,#air,#near{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#home footer{color:var(--ink);text-shadow:0 1px 4px var(--base)}
+#fig,.brand,header nav,.cross{filter:drop-shadow(0 1px 3px var(--base))}
+#topo{opacity:var(--contours,.085)}
+.imperial #topo{opacity:var(--contours,.12)}

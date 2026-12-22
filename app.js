@@ -1,26 +1,20 @@
 const $=id=>document.getElementById(id), root=document.documentElement, reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const palettes = ['day','sumi','night'];
-const names = {day:'Crimson and cream', sumi:'Black and crimson', night:'Indigo and peach'};
-let palette='day', ink, glint;
+const palettes=Object.keys(colors).filter(k=>k!=='ronin'||unlocked);
+let palette='day',ink,glint;
 function setPalette(next){
  palette=next;
- root.classList.toggle('night',next==='night');
- root.classList.toggle('sumi',next==='sumi');
- ink=next==='sumi'?'#ff354f':'#ffe7c7';
- glint=next==='sumi'?'#ff7180':'#ffedcb';
- const label=names[next]+' • Switch to '+names[palettes[(palettes.indexOf(next)+1)%3]];
- $('theme').title=label;
- $('theme').setAttribute('aria-label',label);
- cache={};
- dirty=true;
+ root.className=next;
+ const [name,bg,fg]=colors[next];
+ const custom=!['day','night','sumi'].includes(next);
+ for(let [k,v] of Object.entries({sky:bg,base:bg,ink:fg,frame:fg,dark:bg}))root.style.setProperty('--'+k,custom?v:'');
+ root.classList.toggle('flat',custom);
+ ink=custom?fg:next==='sumi'?'#ff354f':'#ffe7c7';glint=custom?fg:next==='sumi'?'#ff7180':'#ffedcb';
+ $('theme').setAttribute('aria-label','Choose palette. Current: '+name);
+ cache={};dirty=true;
 }
-$('theme').onclick=()=>{
- setPalette(palettes[(palettes.indexOf(palette)+1)%3]);
- try{localStorage.palette=palette}catch{}
-};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText('kattisam77@gmail.com');$('copy').textContent='Email copied'}catch{prompt('Copy email','kattisam77@gmail.com')}};
 const panel=$('panel'),content=$('content');
-function show(html){content.innerHTML=html;panel.showModal()}
+function show(html){content.innerHTML=html;if(!panel.open)panel.showModal();panel.scrollTop=0}
 $('menu').onclick=()=>show(['Home','About me','Projects','Contact','Resume'].map(n=>'<a href="#'+n.split(' ')[0].toLowerCase()+'">'+n+'</a>').join(''));
 panel.onclick=e=>{if(e.target.closest('a,button')||e.target===panel)panel.close()};
 const projects=[
@@ -32,24 +26,16 @@ const projects=[
 ];
 const models=projects.map(([name,type,stack,description],i)=>{
  const b=document.createElement('button');b.className='card';b.innerHTML='<span>0'+(i+1)+' <span>'+type+'</span></span><canvas width="720" height="320"></canvas><strong>'+name+' <span>↗</span></strong>';
- $('cards').append(b);b.onclick=()=>show('<label>'+type+'</label><h2>'+name+'</h2><p>'+description+'</p>'+stack);
+ $('cards').append(b);b.onclick=()=>{study(i);slash()};
  b.onpointermove=e=>{if(reduced||e.pointerType==='touch')return;let r=b.getBoundingClientRect();b.style.transform='rotateY('+((e.clientX-r.left)/r.width-.5)*16+'deg) rotateX('+(0.5-(e.clientY-r.top)/r.height)*16+'deg)'};
  b.onpointerleave=()=>b.style.transform='';
- let c=b.querySelector('canvas').getContext('2d'),points=[];
- for(let j=0;j<66;j++)for(let k=0;k<26;k++){
- let u=j*Math.PI/33,v=k*Math.PI/13,x=Math.cos(u),y=Math.sin(u),a=Math.cos(v),s=Math.sin(v),r=.76+.27*a;
- points.push([[x*a*.85,s*.85,y*a*.85],[x*r,s*.34,y*r],[x*(.78+.23*Math.cos(3*u+v)),.45*Math.sin(3*u+v),y*(.78+.23*Math.cos(3*u+v))],[(2+Math.cos(3*u))*.32*Math.cos(2*u)+.14*a,.33*Math.sin(3*u)+.14*s,(2+Math.cos(3*u))*.32*Math.sin(2*u)+.13*s],[x*(.78+.2*a),.47*Math.sin(u*2)+s*.19,y*(.78+.2*a)]][i]);
- if(!i&&k<6)points.push([1.25*x+k*.045*x,0,1.25*y+k*.045*y])}
- return t=>{let box=b.getBoundingClientRect();if(box.bottom<0||box.top>innerHeight)return;
- c.clearRect(0,0,720,320);c.fillStyle=ink;c.font='bold 12px monospace';let f=Math.cos(t),g=Math.sin(t);
- for(let [x,y,z] of points){let X=x*f+z*g,Z=z*f-x*g,Y=y*.91+Z*.4,D=Z*.91-y*.4,R=140/(1.08-D*.17);c.globalAlpha=Math.min(1,.55+D*.38);c.fillText('.:-=+*#%@'[Math.max(0,Math.min(8,Math.floor(4+D*3.6)))],360+(X*.94+Y*.34)*R,160+(Y*.94-X*.34)*R)}
- }
+ return model(b,i)
 });
 const canvas=$('art'),ctx=canvas.getContext('2d'),wolf=new Image(),sheet=new Image();
 wolf.src='wolf.png';sheet.src='motion.png';
 let W,H,dpr,cache={},mobile,last=0,dirty=true,ready=false;
 try{if(palettes.includes(localStorage.palette))palette=localStorage.palette}catch{}
-setPalette(palette);
+setPalette(palette);startUI();
 function resize(){W=innerWidth;H=innerHeight;mobile=W<=760;dpr=Math.min(devicePixelRatio,2);canvas.width=W*dpr;canvas.height=H*dpr;ctx.scale(dpr,dpr);cache={};dirty=true}
 resize();addEventListener('resize',resize);addEventListener('scroll',()=>dirty=true);
 function frame(n){
@@ -71,6 +57,7 @@ function frame(n){
 }
 const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>x*x*(3-2*x);
 function draw(t){
+ updateUI(t);
  let y=scrollY,A=$('about').offsetTop,P=$('projects').offsetTop,C=$('contact').offsetTop,R=$('resume').offsetTop;
  if(mobile)for(const id of ['about','projects','contact','resume']){
   const section=$(id);
@@ -98,14 +85,15 @@ function draw(t){
   top+=(Math.max(72,H*.085)-top)*q;
  }
  let left=center-width/2;
- ctx.save();ctx.globalAlpha=opacity;ctx.drawImage(a,left,top,width,height);
+ ctx.save();ctx.globalAlpha=opacity;scatter(a,left,top,width,height,t,phase);
  if(!reduced){ctx.fillStyle=glint;ctx.font='bold '+width/(n?115:185)+'px monospace';stars.forEach(([x,y],j)=>{let p=(t*.0006+j*.617)%1;if(p<.16){ctx.globalAlpha=opacity*Math.sin(p*19.6);ctx.fillText(j%2?'+':':',left+x*width,top+(y+.008)*height)}})}
  ctx.restore();
  }
  layer(base,1-mix);layer(base+1,mix);
+ if(!reduced&&Math.abs(phase-3.9)<.04&&!window.bladeHit){slash();window.bladeHit=true}if(Math.abs(phase-3.9)>.3)window.bladeHit=false;
  if(!reduced&&Math.abs(phase-3.9)<.38){let u=(phase-3.52)/.76;ctx.save();ctx.globalAlpha=Math.sin(u*Math.PI);ctx.strokeStyle=glint;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(W*u,H*(.89-u*.73));ctx.quadraticCurveTo(W*(u-.25),H*(1.14-u*.73),W*(u-.53),H*(1.2-u*.73));ctx.stroke();ctx.restore()}
  let grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(mobile?.61:.655+.2*q,'#000');grad.addColorStop(.94+.06*q,'transparent');ctx.globalCompositeOperation='destination-in';ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over';
  models.forEach(fn=>fn(reduced?0:t*.00043));
 }
 function loop(t){if(dirty||(!reduced&&t-last>48)){draw(t);last=t;dirty=false}requestAnimationFrame(loop)}
-Promise.all([wolf.decode(),sheet.decode()]).then(()=>loop(0));
+Promise.all([wolf.decode(),sheet.decode()]).then(()=>{if(!reduced)canvas.animate([{clipPath:'inset(100% 0 0)'},{clipPath:'inset(0)'}],{duration:740,easing:'ease-out'});loop(performance.now())});

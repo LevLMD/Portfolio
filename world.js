@@ -138,7 +138,7 @@ const landscape=(()=>{
   for(let j=0;j<W*H/60;j++){g.globalAlpha=rand()*.13;g.fillStyle=rand()<.5?pen:light;g.fillRect(rand()*W,rand()*H,1.3,1.4)}
   g.globalAlpha=1;
  }
- function wind(t,x){return .65+.26*sin(t*1.8+x*.007)+.24*cos(t*.81+x*.003)}
+ function wind(t,x){return (1+gust*.94)*(.65+.26*sin(t*1.8+x*.007)+.24*cos(t*.81+x*.003))}
  function grass(t){
   b.font='bold 10px monospace';b.fillStyle=pen;
   for(let i=0;i<Math.min(W*.32,540);i++){
@@ -193,7 +193,7 @@ const landscape=(()=>{
   const rain=palette==='sumi',snow=palette==='glacier',stars=palette==='royal',fire=palette==='day';
   for(let i=0;i<(mobile?115:240);i++){
    let depth=.25+rand()*.85,s=depth*(rain?1.3:snow?.125:stars?.005:.045);
-   let x=W*mod(rand()-t*s*(rain?.14:.31)),y=H*mod(rand()+t*s*(rain||snow?1:-1));
+   let x=W*mod(rand()-t*s*(rain?.14:.31)-gust*.16*depth),y=H*mod(rand()+t*s*(rain||snow?1:-1));
    let c=depth>.87?b:a;
    c.globalAlpha=(.25+.68*depth)*(.6+.37*sin(i+t*depth*2));
    c.fillStyle=c.strokeStyle=fire&&i%3===0?'#ffd7a5':rain?ink:light;
@@ -209,7 +209,7 @@ const landscape=(()=>{
   let count=palette==='jade'?32:palette==='day'||paper?11:3;
   for(let i=0;i<count;i++){
    let z=.5+rand()*.75,p=mod(rand()+t*.092*z);
-   let x=W*mod(rand()-p*.53)+sin(t*2+i)*18,y=H*(p*.91-.04),s=7*z;
+   let x=W*mod(rand()-p*.53-gust*.14)+sin(t*2+i)*18,y=H*(p*.91-.04),s=7*z;
    let c=z>1?b:a;
    c.save();c.translate(x,y);c.rotate(t*z*2+i);c.fillStyle=palette==='day'?i%2?'#fa9b43':'#ee5322':light;
    if(p<.66){
@@ -224,7 +224,9 @@ const landscape=(()=>{
    c.restore()
   }
  }
- function draw(t,q){
+ let gust=0;
+ function draw(t,q,strength=0){
+  gust=strength;
   const visibility=1-ease(clamp(q*1.55));
   if(hidden&&visibility===0)return;
   hidden=visibility===0;
@@ -243,8 +245,7 @@ const landscape=(()=>{
   for(let [u,v,char,alpha] of glyphs.list){
    const free=clamp((.49-u)*2.35),lag=free*7+sec*3+v*6;
    let X=x+w*u-w*free*.009*wind(sec,u*w),Y=y+h*v+h*free*(.021*sin(lag)+.012*cos(lag*.59))*wind(sec,u*w);
-   let f=1-clamp((t-pointer.time-100)/740),d=f?Math.hypot(X-pointer.x,Y-pointer.y):90;
-   if(d<85&&f){const angle=Math.atan2(Y-pointer.y,X-pointer.x)+sin(u*700);X+=cos(angle)*f*(85-d)*.65;Y+=sin(angle)*f*(85-d)*.65}
+
    ctx.globalAlpha=opacity*alpha*clamp((1-v)/.27);ctx.fillText(char,X,Y)
   }
   ctx.restore()
